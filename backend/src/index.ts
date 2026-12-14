@@ -1,53 +1,85 @@
-      continue; // Do not overwrite a previous known state with a failed check.
+{
+  "products": [
+    {
+      "id": "hw-blinkit-1454828",
+      "name": "Hot Wheels #1454828",
+      "pincode": "570002",
+      "urls": {
+        "blinkit": "https://blinkit.com/prn/x/prid/1454828"
+      },
+      "checkIntervalMinutes": 10,
+      "notifyOnRestock": true
+    },
+    {
+      "id": "hw-blinkit-796786",
+      "name": "Hot Wheels #796786",
+      "pincode": "570002",
+      "urls": {
+        "blinkit": "https://blinkit.com/prn/x/prid/796786"
+      },
+      "checkIntervalMinutes": 10,
+      "notifyOnRestock": true
+    },
+    {
+      "id": "hw-blinkit-695612",
+      "name": "Hot Wheels #695612",
+      "pincode": "570002",
+      "urls": {
+        "blinkit": "https://blinkit.com/prn/x/prid/695612"
+      },
+      "checkIntervalMinutes": 10,
+      "notifyOnRestock": true
+    },
+    {
+      "id": "hw-blinkit-1494286",
+      "name": "Hot Wheels BMW M4 GT3",
+      "pincode": "570002",
+      "urls": {
+        "blinkit": "https://blinkit.com/prn/x/prid/1494286"
+      },
+      "checkIntervalMinutes": 10,
+      "notifyOnRestock": true
+    },
+    {
+      "id": "hw-blinkit-1493266",
+      "name": "Hot Wheels #1493266",
+      "pincode": "570002",
+      "urls": {
+        "blinkit": "https://blinkit.com/prn/x/prid/1493266"
+      },
+      "checkIntervalMinutes": 10,
+      "notifyOnRestock": true
     }
-
-    checkedProducts += 1;
-    const previousResults = getPreviousResults(statusStore, product.id);
-
-    // A notification is sent only for a known out_of_stock -> in_stock transition.
-    // Unknown results do not count as out of stock or as a restock.
-    const restockMessage = formatStatusChangeAlert(
-      previousResults,
-      results,
-      product.name
-    );
-
-    if (restockMessage && config.telegram.enabled && product.notifyOnRestock) {
-      const sent = await sendTelegramMessage({
-        chat_id: config.telegram.chatId,
-        text: restockMessage,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true,
-      });
-
-      if (sent) {
-        restockAlertsSent += 1;
-        console.log(`Restock alert sent for ${product.id}.`);
-      } else {
-        console.warn(`Telegram delivery failed for ${product.id}.`);
-      }
+  ],
+  "telegram": {
+    "botToken": "",
+    "chatId": "762582475",
+    "enabled": false
+  },
+  "defaultPincode": "570002",
+  "targetLocations": [
+    {
+      "name": "Mysuru",
+      "pincode": "570002"
+    },
+    {
+      "name": "Mandya",
+      "pincode": "571401"
+    },
+    {
+      "name": "Kolar",
+      "pincode": "563101"
+    },
+    {
+      "name": "Bengaluru",
+      "pincode": "560100"
+    },
+    {
+      "name": "Ramanagara",
+      "pincode": "562159"
     }
-
-    const known = results.filter(r => r.stockLevel !== 'unknown' && !r.error);
-    const available = known.filter(r => r.available).length;
-    console.log(
-      `Known results: ${known.length}/${results.length}; available: ${available}.`
-    );
-
-    // Persist results for transition detection on the next run.
-    // Note: location-specific checking is not implemented by the current Blinkit checker.
-    Object.assign(
-      statusStore,
-      updateStatus(statusStore, product.id, product.name, results)
-    );
-  }
-
-  saveStatus(statusStore);
-  console.log(`\nCheck complete. Products checked: ${checkedProducts}. Restock alerts sent: ${restockAlertsSent}.`);
-  console.log('No periodic summaries are sent.');
+  ],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+  "requestTimeout": 15000,
+  "maxRetries": 2
 }
-
-main().catch(error => {
-  console.error('Fatal stock-check error:', error);
-  process.exitCode = 1;
-});
