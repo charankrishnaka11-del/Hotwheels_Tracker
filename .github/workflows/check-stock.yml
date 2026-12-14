@@ -1,8 +1,6 @@
 name: Check Hot Wheels Stock
 
 on:
-  schedule:
-    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 # Required only because the existing job commits backend/storage/status.json.
